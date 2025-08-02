@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Almair Store Payment</title>
+ <style>
+    /* CSS untuk tampilan keseluruhan */
+    :root {
+        --bg-color-dark: #0d002a;
+        --bg-color-light: #2a0050;
+        --card-color: #2a0050;
+        --primary-btn-color: #8a2be2;
+        --secondary-btn-color: #5a0099;
+        --text-color-primary: #fff;
+        --text-color-secondary: #ccc;
+        --glow-color: #ff00ff; /* Warna ungu neon untuk efek cahaya */
+    }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: linear-gradient(180deg, var(--bg-color-light), var(--bg-color-dark));
+        background-attachment: fixed;
+        color: var(--text-color-primary);
+        margin: 0;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        position: relative;
+    }
+
+    /* Efek bintik-bintik di body */
+    .star-body {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        z-index: -1;
+        pointer-events: none;
+    }
+
+    .star {
+        position: absolute;
+        background-color: #fff;
+        border-radius: 50%;
+        opacity: 0;
+        animation: twinkle 5s infinite ease-in-out alternate;
+    }
+
+    @keyframes twinkle {
+        0% { transform: scale(0.5); opacity: 0; }
+        50% { transform: scale(1); opacity: 1; }
+        100% { transform: scale(0.5); opacity: 0; }
+    }
+
+
+    .container {
+        max-width: 400px;
+        width: 100%;
+        text-align: center;
+    }
+
+    .header {
+        margin-bottom: 40px;
+    }
+
+    /* Efek menyala terus untuk avatar */
+    .avatar {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-bottom: 10px;
+        transition: filter 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        filter: drop-shadow(0 0 10px var(--glow-color));
+        box-shadow: 0 0 15px var(--glow-color);
+    }
+    
+    .avatar:hover {
+        transform: scale(1.02); /* Sedikit membesar saat di-hover */
+        /* Efek menyala sudah permanen, jadi tidak perlu lagi di hover */
+    }
+
+    h1 {
+        font-size: 1.8em;
+        margin-bottom: 5px;
+        color: var(--text-color-primary);
+        text-shadow: 0 0 10px var(--glow-color), 0 0 20px var(--glow-color), 0 0 30px var(--glow-color);
+    }
+
+    h2 {
+        font-size: 1.5em;
+        color: var(--text-color-primary);
+        text-shadow: 0 0 8px var(--glow-color), 0 0 12px var(--glow-color);
+    }
+
+    p {
+        font-size: 0.9em;
+        line-height: 1.5;
+        color: var(--text-color-secondary);
+    }
+
+    .payment-options {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .payment-card {
+        background-color: var(--card-color);
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .payment-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+        border: 2px solid var(--glow-color);
+    }
+
+    .payment-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 20% ;
+        margin-bottom: 20px;
+        filter: drop-shadow(0 0 8px var(--glow-color));
+    }
+
+    .qris-image {
+        width: 150px;
+        height: auto;
+        margin-bottom: 15px;
+        filter: drop-shadow(0 0 8px var(--glow-color));
+    }
+
+    .btn {
+        display: block;
+        width: calc(100% - 40px);
+        margin: 15px auto 0;
+        padding: 12px 20px;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+        border: none;
+        font-size: 1em;
+        color: var(--text-color-primary);
+        box-shadow: 0 0 5px var(--primary-btn-color);
+        position: relative;
+        z-index: 10;
+    }
+
+    .primary-btn {
+        background-color: var(--primary-btn-color);
+        box-shadow: 0 0 10px var(--primary-btn-color);
+    }
+    
+    /* Efek warna baru yang lebih terang saat tombol primary ditekan */
+    .primary-btn:active {
+        transform: scale(0.98);
+        box-shadow: 0 0 5px var(--primary-btn-color), inset 0 0 5px rgba(0,0,0,0.5);
+        background-color: #d89cf6; /* Warna ungu yang lebih terang dan mencolok */
+    }
+
+    .primary-btn:hover {
+        background-color: #6a1bb0;
+        box-shadow: 0 0 15px #6a1bb0, 0 0 30px #6a1bb0;
+    }
+
+    .secondary-btn {
+        background-color: var(--secondary-btn-color);
+        box-shadow: 0 0 10px var(--secondary-btn-color);
+    }
+
+    .secondary-btn:hover {
+        background-color: #4a007a;
+        box-shadow: 0 0 15px #4a007a, 0 0 30px #4a007a;
+    }
+
+    .footer {
+        margin-top: 40px;
+        font-size: 0.8em;
+        color: #aaa;
+    }
+
+    /* Styles untuk card nomor akun */
+    .account-details {
+        margin-top: 15px;
+        background-color: rgba(20, 0, 40, 0.8);
+        border-radius: 12px;
+        padding: 15px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        border: 1px solid transparent;
+        transition: all 0.3s ease;
+    }
+
+    .account-details:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        border: 1px solid var(--glow-color);
+    }
+
+    .account-number {
+        margin: 0;
+        padding: 10px;
+        font-size: 1.2em;
+        font-weight: bold;
+        color: white;
+        letter-spacing: 1px;
+        word-break: break-all;
+        background-color: rgba(0,0,0,0.3);
+        border-radius: 8px;
+        border: 1px solid rgba(255,255,255,0.1);
+        text-shadow: 0 0 5px var(--glow-color);
+    }
+
+    .account-copy-btn {
+        margin-top: 5px;
+        padding: 10px;
+        font-size: 0.9em;
+        width: 100%;
+        box-shadow: 0 0 8px var(--primary-btn-color);
+    }
+
+    .copy-success-message {
+        color: #90EE90;
+        font-size: 0.85em;
+        margin-top: 5px;
+        opacity: 1;
+        transition: opacity 1s ease-in-out;
+    }
+
+    .fade-out {
+        opacity: 0;
+    }
+
+    /* CSS untuk pesan konfirmasi unduh QRIS */
+    #qris-download-message {
+        color: #90EE90;
+        font-size: 0.85em;
+        margin-top: 10px;
+        opacity: 0;
+        transition: opacity 1s ease-in-out;
+    }
+</style>
+
+</head>
+<body>
+    <div class="star-body"></div>
+    <div class="container">
+        <header class="header">
+            <img src="https://files.catbox.moe/wjt1kz.png" alt="Almair Store" class="avatar">
+            <h1>Almair Store</h1>
+            <p>Solusi pembayaran digital premium dengan keamanan terbaik siap proses liburan untuk transaksi di AlmairStore.</p>
+        </header>
+
+        <main class="payment-options">
+            <section class="payment-card">
+                <img src="https://files.catbox.moe/4lsigv.png" alt="Gopay Icon" class="payment-icon">
+                <h2>Gopay</h2>
+                <p>Transfer instan melalui aplikasi Gopay dengan biaya 0%</p>
+                <button class="btn primary-btn" data-account-number="088230552638">Lihat Nomor Pembayaran</button>
+                <div class="account-details"></div>
+            </section>
+
+            <section class="payment-card">
+                <img src="https://files.catbox.moe/pl1bhu.jpeg" alt="OVO Icon" class="payment-icon">
+                <h2>OVO</h2>
+                <p>Pembayaran mudah dengan OVO, proses cepat dan aman</p>
+                <button class="btn primary-btn" data-account-number="Tidak punya">Lihat Nomor Pembayaran</button>
+                <div class="account-details"></div>
+            </section>
+
+            <section class="payment-card">
+                <img src="https://files.catbox.moe/aln6lj.jpg" alt="Dana Icon" class="payment-icon">
+                <h2>Dana</h2>
+                <p>Gunakan Dana untuk transaksi praktis tanpa ribet</p>
+                <button class="btn primary-btn" data-account-number="088230552638">Lihat Nomor Pembayaran</button>
+                <div class="account-details"></div>
+            </section>
+
+            <section class="payment-card qris-section">
+                <img src="https://files.catbox.moe/vbkuyf.png" alt="QRIS Code" class="qris-image">
+                <h2>QRIS</h2>
+                <p>Scan QRIS untuk pembayaran instan</p>
+                <button class="btn secondary-btn" id="downloadQrisBtn">Download Qris AlmairStore</button>
+                <p id="qris-download-message" class="copy-success-message">QRIS telah diunduh!</p>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2045 AlmairStore. Layanan Pembayaran Digital Premium.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const createStars = (container, count) => {
+                for (let i = 0; i < count; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    const size = Math.floor(Math.random() * 3) + 1;
+                    star.style.width = `${size}px`;
+                    star.style.height = `${size}px`;
+                    star.style.top = `${Math.random() * 100}%`;
+                    star.style.left = `${Math.random() * 100}%`;
+                    star.style.animationDelay = `${Math.random() * 5}s`;
+                    container.appendChild(star);
+                }
+            };
+
+            const bodyStarContainer = document.querySelector('.star-body');
+            createStars(bodyStarContainer, 200);
+
+            const paymentButtons = document.querySelectorAll('.payment-card .primary-btn');
+
+            paymentButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const accountNumber = button.dataset.accountNumber;
+                    const accountDetailsDiv = button.nextElementSibling;
+                    accountDetailsDiv.innerHTML = '';
+
+                    accountDetailsDiv.innerHTML = `
+                        <div class="account-card">
+                            <p class="account-number">${accountNumber}</p>
+                            <button class="btn primary-btn account-copy-btn">Salin Nomor</button>
+                        </div>
+                    `;
+                    
+                    const copyButton = accountDetailsDiv.querySelector('.account-copy-btn');
+                    copyButton.addEventListener('click', () => {
+                        const tempInput = document.createElement('input');
+                        tempInput.value = accountNumber;
+                        document.body.appendChild(tempInput);
+                        tempInput.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(tempInput);
+
+                        const successMessage = document.createElement('p');
+                        successMessage.className = 'copy-success-message';
+                        successMessage.textContent = 'Nomor berhasil disalin!';
+                        accountDetailsDiv.appendChild(successMessage);
+
+                        setTimeout(() => {
+                            successMessage.classList.add('fade-out');
+                            setTimeout(() => {
+                                successMessage.remove();
+                            }, 1000);
+                        }, 2000);
+                    });
+                });
+            });
+
+            // Fungsionalitas tombol unduh QRIS yang diperbaiki
+            const downloadQrisBtn = document.getElementById('downloadQrisBtn');
+            const qrisDownloadMessage = document.getElementById('qris-download-message');
+
+            downloadQrisBtn.addEventListener('click', async () => {
+                const qrisImageUrl = 'https://files.catbox.moe/vbkuyf.png';
+
+                // Menggunakan fetch untuk mendapatkan gambar sebagai blob
+                try {
+                    const response = await fetch(qrisImageUrl);
+                    const blob = await response.blob();
+
+                    // Membuat link sementara untuk mengunduh blob
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'qris_almair_store.png';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+
+                    // Tampilkan pesan konfirmasi
+                    qrisDownloadMessage.style.opacity = '1';
+
+                    // Sembunyikan pesan setelah beberapa detik
+                    setTimeout(() => {
+                        qrisDownloadMessage.classList.add('fade-out');
+                        setTimeout(() => {
+                            qrisDownloadMessage.style.opacity = '0';
+                        }, 1000);
+                    }, 2000);
+
+                } catch (error) {
+                    console.error('Error saat mengunduh QRIS:', error);
+                    alert('Maaf, unduhan QRIS gagal.');
+                }
+            });
+        });
+    </script>
+</body>
+  </html>
+  
